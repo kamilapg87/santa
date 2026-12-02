@@ -1,69 +1,68 @@
-import Image from "next/image";
+import Link from "next/link";
+import Garland from "@/components/garland";
+import Countdown from "@/components/countdown";
+import PineTree from "@/components/pine-tree";
+import { getCurrentProfile, isRegistrationComplete } from "@/lib/auth";
 
-export default function Home() {
+export default async function HomePage() {
+  const profile = await getCurrentProfile();
+
+  let cta: { href: string; label: string };
+  if (!profile) {
+    cta = { href: "/login", label: "Войти по почте" };
+  } else if (!isRegistrationComplete(profile)) {
+    cta = { href: "/profile", label: "Заполнить анкету" };
+  } else {
+    cta = { href: "/my-giftee", label: "Мой подопечный" };
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex flex-col items-center">
+      <Garland />
+
+      <section className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-4 pb-10 pt-6 text-center sm:pt-10">
+        <span className="rounded-full border border-gold-500/40 px-4 py-1 text-xs uppercase tracking-widest text-gold-300">
+          Корпоративный Secret Santa
+        </span>
+        <h1 className="font-heading text-4xl leading-tight text-snow-100 text-glow-gold sm:text-6xl">
+          Тайный офис Санты
+        </h1>
+        <p className="max-w-xl text-base text-snow-200/80 sm:text-lg">
+          Тянем жребий, дарим подарки и храним секреты крепче, чем эльфы — рецепт
+          имбирных пряников. Бюджет подарка — 250&nbsp;000 сум.
+        </p>
+
+        <PineTree className="h-40 w-32 sm:h-56 sm:w-44" />
+
+        <div className="flex flex-col items-center gap-3">
+          <p className="text-sm text-snow-200/60">До Нового года по времени Ташкента:</p>
+          <Countdown />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <Link
+          href={cta.href}
+          className="mt-4 rounded-full bg-cranberry-500 px-8 py-3 text-base font-semibold text-snow-100 shadow-lg shadow-cranberry-600/30 transition-colors hover:bg-cranberry-400"
+        >
+          {cta.label}
+        </Link>
+      </section>
+
+      <section className="mx-auto grid max-w-5xl gap-4 px-4 pb-16 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          { title: "Жеребьёвка", text: "Админ запускает тайную жеребьёвку — пары видит только сервер." },
+          { title: "Адвент", text: "31 дверца с задачами и загадками — очки за каждый открытый день." },
+          { title: "Угадай Санту", text: "До 5 анонимных подсказок и одна догадка перед раскрытием." },
+          { title: "Деревня", text: "Карта домиков участников — свет в окнах зависит от готовности подарка." },
+        ].map((item) => (
+          <div
+            key={item.title}
+            className="rounded-2xl border border-white/10 bg-night-900/50 p-5 text-left shadow-inner shadow-black/20"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <h3 className="font-heading text-lg text-gold-300">{item.title}</h3>
+            <p className="mt-2 text-sm text-snow-200/75">{item.text}</p>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }
