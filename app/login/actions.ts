@@ -2,7 +2,9 @@
 
 import { headers } from "next/headers";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { sendMail } from "@/lib/mailer";
+import { isCorporateEmail, normalizeEmail } from "@/lib/corporate-email";
 
 async function getBaseUrl() {
   const requestHeaders = await headers();
@@ -14,7 +16,24 @@ async function getBaseUrl() {
 }
 
 export async function sendMagicLink(email: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  if (typeof email !== "string" || !email.includes("@")) {
+    return { ok: false, message: "Введите почту" };
+  }
+  email = normalizeEmail(email);
   const admin = createSupabaseAdminClient();
+
+  // Новые аккаунты — только с корпоративной почты. Уже зарегистрированные
+  // (например, админ с личной почтой) входят как раньше.
+  if (!isCorporateEmail(email)) {
+    const { data: existing } = await admin.from("profiles").select("id").eq("email", email).maybeSingle();
+    if (!existing) {
+      return {
+        ok: false,
+        message: "Регистрация только с корпоративной почты @uzum.com или @kapitalbank.uz (без «+» в адресе)",
+      };
+    }
+  }
+
   const baseUrl = await getBaseUrl();
 
   // generateLink НИЧЕГО не отправляет сам — только создаёт токен. Письмо
@@ -56,4 +75,32 @@ export async function sendMagicLink(email: string): Promise<{ ok: true } | { ok:
   }
 
   return { ok: true };
+}
+
+/**
+ * Вход по паролю — для админов, которым пароль выдан вручную (через Supabase
+ * Studio / admin API). Остальные входят по ссылке на почту. Сессия
+ * записывается в cookie тем же серверным клиентом, что и при magic link.
+ * Лимит попыток входа держит сам Supabase Auth (rate_limit.sign_in_sign_ups).
+ */
+export async function signInWithPassword(
+  email: string,
+  password: string
+): Promise<{ ok: true; redirectTo: string } | { ok: false; message: string }> {
+  if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
+    return { ok: false, message: "Введите почту и пароль" };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email.trim().toLowerCase(),
+    password,
+  });
+  if (error || !data.user) {
+    // Одинаковый ответ на «нет такого пользователя» и «неверный пароль».
+    return { ok: false, message: "Неверная почта или пароль" };
+  }
+
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
+  return { ok: true, redirectTo: profile?.role === "admin" ? "/admin" : "/profile" };
 }

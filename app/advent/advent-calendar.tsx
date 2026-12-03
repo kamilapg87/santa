@@ -1,163 +1,140 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
-import { completeTaskAction, submitRiddleGuessAction } from "./actions";
+import {
+  DAY_STATE_LABELS,
+  SUBMISSION_TYPE_LABELS,
+  canSubmit,
+  formatTaskDate,
+  pluralize,
+  type DayState,
+  type SubmissionType,
+} from "@/lib/advent";
 
-type DayMeta = {
+type CalendarTask = {
   day_number: number;
-  type: "task" | "riddle";
+  /** Текст задания ещё закрыт (позже, чем завтра). */
+  locked: boolean;
   title: string;
   content: string;
-  points_value: number;
+  submission_type: SubmissionType;
+  task_date: string;
+  open_from: string;
+  state: DayState;
+  count: number;
+  done: boolean;
 };
 
-type ProgressMeta = {
-  day_number: number;
-  completed: boolean;
-  points_awarded: number;
-  attempts: number;
-};
-
-export default function AdventCalendar({
-  days,
-  progress,
-  today,
-}: {
-  days: DayMeta[];
-  progress: ProgressMeta[];
-  today: number | null;
-}) {
-  const router = useRouter();
-  const [selected, setSelected] = useState<number | null>(null);
-  const [guess, setGuess] = useState("");
-  const [feedback, setFeedback] = useState<Record<number, string>>({});
-  const [busy, setBusy] = useState(false);
-
-  const progressByDay = new Map(progress.map((p) => [p.day_number, p]));
-  const selectedDay = days.find((d) => d.day_number === selected) ?? null;
-  const selectedProgress = selected ? progressByDay.get(selected) : undefined;
-
-  function isOpen(day: number) {
-    return today !== null && day <= today;
+function cellClass(task: CalendarTask, selected: boolean) {
+  const base = "relative flex aspect-square flex-col items-center justify-center rounded-xl border text-sm font-semibold transition-colors";
+  const ring = selected ? " ring-2 ring-gold-400 ring-offset-2 ring-offset-night-950" : "";
+  if (task.locked) return `${base} cursor-default border-white/5 bg-night-950/40 text-snow-200/25${ring}`;
+  if (task.done) return `${base} border-pine-600 bg-pine-700/40 text-gold-300${ring}`;
+  switch (task.state) {
+    case "today":
+      return `${base} border-gold-400 bg-night-800 text-gold-300 shadow-[0_0_18px_rgba(212,175,55,0.25)]${ring}`;
+    case "yesterday":
+      return `${base} border-dashed border-gold-500/60 bg-night-900/70 text-snow-100 hover:border-gold-400${ring}`;
+    case "future":
+      return `${base} border-white/5 bg-night-900/40 text-snow-200/40 hover:border-white/20${ring}`;
+    default:
+      return `${base} border-white/10 bg-night-900/60 text-snow-200/70 hover:border-gold-400/60${ring}`;
   }
+}
 
-  async function handleComplete(day: number) {
-    setBusy(true);
-    try {
-      await completeTaskAction(day);
-      setFeedback((f) => ({ ...f, [day]: "Готово! Очки начислены 🎉" }));
-      router.refresh();
-    } catch (err) {
-      setFeedback((f) => ({ ...f, [day]: err instanceof Error ? err.message : "Ошибка" }));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleGuess(day: number) {
-    if (!guess.trim()) return;
-    setBusy(true);
-    try {
-      const correct = await submitRiddleGuessAction(day, guess);
-      setFeedback((f) => ({
-        ...f,
-        [day]: correct ? "Верно! 🎉" : "Пока не то — попробуйте ещё раз.",
-      }));
-      if (correct) {
-        setGuess("");
-        router.refresh();
-      }
-    } catch (err) {
-      setFeedback((f) => ({ ...f, [day]: err instanceof Error ? err.message : "Ошибка" }));
-    } finally {
-      setBusy(false);
-    }
-  }
+export default function AdventCalendar({ tasks }: { tasks: CalendarTask[] }) {
+  const initial =
+    tasks.find((t) => t.state === "today") ??
+    tasks.find((t) => !t.locked && t.state === "future") ??
+    [...tasks].reverse().find((t) => !t.locked) ??
+    tasks[0];
+  const [selected, setSelected] = useState<number | null>(initial?.day_number ?? null);
+  const task = tasks.find((t) => t.day_number === selected) ?? null;
 
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-7">
-        {days.map((d) => {
-          const open = isOpen(d.day_number);
-          const done = progressByDay.get(d.day_number)?.completed;
-          const isSelected = selected === d.day_number;
-          return (
-            <button
-              key={d.day_number}
-              type="button"
-              disabled={!open}
-              onClick={() => setSelected(d.day_number)}
-              className={`relative aspect-square rounded-xl border text-sm font-semibold transition-colors ${
-                !open
-                  ? "cursor-not-allowed border-white/5 bg-night-900/40 text-snow-200/30"
-                  : done
-                    ? "border-pine-600 bg-pine-700/40 text-gold-300"
-                    : isSelected
-                      ? "border-gold-400 bg-night-800 text-gold-300"
-                      : "border-white/15 bg-night-900/60 text-snow-100 hover:border-gold-400"
-              }`}
-            >
-              {d.day_number}
-              {done && <span className="absolute right-1 top-1 text-[10px]">✓</span>}
-              {!open && <span className="absolute right-1 top-1 text-[10px]">🔒</span>}
-            </button>
-          );
-        })}
+        {tasks.map((t) => (
+          <button
+            key={t.day_number}
+            type="button"
+            onClick={() => setSelected(t.day_number)}
+            aria-pressed={selected === t.day_number}
+            aria-label={
+              t.locked
+                ? `${formatTaskDate(t.task_date)}: задание пока закрыто`
+                : `${formatTaskDate(t.task_date)}: ${t.title}${t.done ? ", выполнено" : ""}`
+            }
+            className={cellClass(t, selected === t.day_number)}
+          >
+            <span className="text-lg sm:text-xl">{t.day_number}</span>
+            <span className="text-[10px] font-normal uppercase tracking-wide opacity-70">дек</span>
+            {t.done && <span className="absolute right-1.5 top-1 text-[11px]">✓</span>}
+            {t.locked && <span className="absolute right-1.5 top-1 text-[10px]">🔒</span>}
+            {!t.locked && !t.done && t.state === "future" && <span className="absolute right-1.5 top-1 text-[10px]">❄</span>}
+            {!t.done && t.state === "today" && <span className="absolute right-1.5 top-1 text-[10px]">⭐</span>}
+          </button>
+        ))}
       </div>
 
-      {selectedDay && (
-        <div className="rounded-2xl border border-gold-500/30 bg-night-900/60 p-6">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-snow-200/50">
+        <li>⭐ сегодня</li>
+        <li>✓ выполнено</li>
+        <li>❄ завтра — уже можно прочитать</li>
+        <li>🔒 пока закрыто</li>
+        <li>пунктир — вчерашнее, ещё можно успеть</li>
+      </ul>
+
+      {task?.locked && (
+        <div className="rounded-2xl border border-white/10 bg-night-900/60 p-5 text-sm text-snow-200/70 sm:p-6">
+          <h2 className="font-heading text-xl text-snow-100">{formatTaskDate(task.task_date)} 🔒</h2>
+          <p className="mt-2">
+            Задание пока секрет. Его можно будет прочитать с {formatTaskDate(task.open_from)}, а
+            выполнить — {formatTaskDate(task.task_date)}.
+          </p>
+        </div>
+      )}
+
+      {task && !task.locked && (
+        <div className="rounded-2xl border border-gold-500/30 bg-night-900/60 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-heading text-xl text-gold-300">
-              {selectedDay.day_number} декабря — {selectedDay.title}
+              {formatTaskDate(task.task_date)} — {task.title}
             </h2>
             <span className="text-xs uppercase tracking-wide text-snow-200/50">
-              {selectedDay.type === "task" ? "Задание" : "Загадка"} · {selectedDay.points_value} очк.
+              {DAY_STATE_LABELS[task.state]} · {SUBMISSION_TYPE_LABELS[task.submission_type]}
             </span>
           </div>
-          <p className="mt-3 text-sm text-snow-200/80">{selectedDay.content}</p>
+          <p className="mt-3 text-sm text-snow-200/80">{task.content}</p>
 
-          {selectedDay.type === "task" ? (
-            selectedProgress?.completed ? (
-              <p className="mt-4 text-sm text-pine-600">Выполнено ✓</p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            {task.done ? (
+              <Link
+                href={`/advent/day/${task.day_number}`}
+                className="rounded-full bg-pine-600 px-5 py-2 text-sm font-semibold text-snow-100 transition-colors hover:bg-pine-700"
+              >
+                ✓ Моя публикация
+              </Link>
+            ) : canSubmit(task.state) ? (
+              <Link
+                href={`/advent/day/${task.day_number}?do=1#my`}
+                className="rounded-full bg-cranberry-500 px-5 py-2 text-sm font-semibold text-snow-100 transition-colors hover:bg-cranberry-400"
+              >
+                Выполнить задание
+              </Link>
             ) : (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => handleComplete(selectedDay.day_number)}
-                className="mt-4 rounded-full bg-cranberry-500 px-5 py-2 text-sm font-semibold text-snow-100 transition-colors hover:bg-cranberry-400 disabled:opacity-60"
-              >
-                Отметить выполненным
-              </button>
-            )
-          ) : selectedProgress?.completed ? (
-            <p className="mt-4 text-sm text-pine-600">Отгадано верно ✓</p>
-          ) : (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <input
-                value={guess}
-                onChange={(e) => setGuess(e.target.value)}
-                placeholder="Ваш ответ…"
-                className="rounded-xl border border-white/15 bg-night-950/60 px-4 py-2 text-sm text-snow-100 outline-none focus:border-gold-400"
-              />
-              <button
-                type="button"
-                disabled={busy || !guess.trim()}
-                onClick={() => handleGuess(selectedDay.day_number)}
-                className="rounded-full bg-cranberry-500 px-5 py-2 text-sm font-semibold text-snow-100 transition-colors hover:bg-cranberry-400 disabled:opacity-60"
-              >
-                Ответить
-              </button>
-              {(selectedProgress?.attempts ?? 0) > 0 && (
-                <span className="text-xs text-snow-200/50">Попыток: {selectedProgress?.attempts}</span>
-              )}
-            </div>
-          )}
-
-          {feedback[selectedDay.day_number] && (
-            <p className="mt-3 text-sm text-gold-300">{feedback[selectedDay.day_number]}</p>
-          )}
+              <span className="text-sm text-snow-200/50">
+                {task.state === "future" ? "Откроется в свой день" : "Время выполнения прошло"}
+              </span>
+            )}
+            <Link
+              href={`/advent/day/${task.day_number}`}
+              className="rounded-full border border-white/15 px-4 py-2 text-sm text-snow-100 transition-colors hover:border-gold-400"
+            >
+              💬 Обсуждение · {task.count} {pluralize(task.count, "выполнение", "выполнения", "выполнений")}
+            </Link>
+          </div>
         </div>
       )}
     </div>

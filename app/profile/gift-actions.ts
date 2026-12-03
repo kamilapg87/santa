@@ -22,7 +22,7 @@ export async function updateGiftStatus(status: string) {
 
   if (error) throw new Error(error.message);
 
-  revalidatePath("/my-giftee");
+  revalidatePath("/profile");
   revalidatePath("/village");
   revalidatePath("/stats");
   revalidatePath("/admin");

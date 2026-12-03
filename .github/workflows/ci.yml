@@ -1,0 +1,38 @@
+# Проверки на каждый pull request и push: типы, линтер, тесты (включая RLS на
+# встроенном Postgres), production-сборка. Пока они не зелёные, ветку нельзя
+# влить в develop/main (включите это в Settings → Branches → branch protection).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Типы
+        run: npx tsc --noEmit
+      - name: Линтер
+        run: npm run lint
+      - name: Тесты (логика, RLS, миграции)
+        run: npm test
+      - name: Сборка
+        run: npm run build
+        env:
+          # Сборке нужны только имена переменных; настоящие ключи живут на хостинге.
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          SUPABASE_SERVICE_ROLE_KEY: ci-placeholder

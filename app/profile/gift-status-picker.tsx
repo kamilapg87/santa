@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { updateGiftStatus } from "./actions";
+import { updateGiftStatus } from "./gift-actions";
 import type { GiftStatus } from "@/lib/supabase/types";
 
 const STEPS: Array<{ value: GiftStatus; label: string }> = [

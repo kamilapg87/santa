@@ -10,10 +10,12 @@ export default async function HomePage() {
   let cta: { href: string; label: string };
   if (!profile) {
     cta = { href: "/login", label: "Войти по почте" };
+  } else if (profile.role === "admin") {
+    cta = { href: "/admin", label: "Админ-панель" };
   } else if (!isRegistrationComplete(profile)) {
     cta = { href: "/profile", label: "Заполнить анкету" };
   } else {
-    cta = { href: "/my-giftee", label: "Мой подопечный" };
+    cta = { href: "/profile", label: "Мой профиль" };
   }
 
   return (
@@ -32,7 +34,17 @@ export default async function HomePage() {
           имбирных пряников. Бюджет подарка — 250&nbsp;000 сум.
         </p>
 
-        <PineTree className="h-40 w-32 sm:h-56 sm:w-44" />
+        <div className="relative">
+          <span aria-hidden="true" className="animate-twinkle absolute -top-3 left-1/2 -translate-x-1/2 text-2xl">
+            ⭐
+          </span>
+          <PineTree className="h-40 w-32 sm:h-56 sm:w-44" />
+          <div aria-hidden="true" className="-mt-3 flex justify-center gap-1 text-2xl sm:text-3xl">
+            <span className="animate-drift">🎁</span>
+            <span className="animate-drift [animation-delay:0.6s]">⛄</span>
+            <span className="animate-drift [animation-delay:1.2s]">🎁</span>
+          </div>
+        </div>
 
         <div className="flex flex-col items-center gap-3">
           <p className="text-sm text-snow-200/60">До Нового года по времени Ташкента:</p>
@@ -49,15 +61,18 @@ export default async function HomePage() {
 
       <section className="mx-auto grid max-w-5xl gap-4 px-4 pb-16 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { title: "Жеребьёвка", text: "Админ запускает тайную жеребьёвку — пары видит только сервер." },
-          { title: "Адвент", text: "31 дверца с задачами и загадками — очки за каждый открытый день." },
-          { title: "Угадай Санту", text: "До 5 анонимных подсказок и одна догадка перед раскрытием." },
-          { title: "Деревня", text: "Карта домиков участников — свет в окнах зависит от готовности подарка." },
+          { icon: "🎲", title: "Жеребьёвка", text: "Админ запускает тайную жеребьёвку — пары видит только сервер." },
+          { icon: "📅", title: "Адвент", text: "27 заданий с 5 по 31 декабря: публикуйте выполнения, комментируйте и реагируйте в общем чате." },
+          { icon: "🕵️", title: "Угадай Санту", text: "Анонимные подсказки, догадка после подарка и раскрытие — только если Санта согласен." },
+          { icon: "🏘️", title: "Кто играет", text: "Новогодняя деревня: домики коллег и список всех участников." },
         ].map((item) => (
           <div
             key={item.title}
-            className="rounded-2xl border border-white/10 bg-night-900/50 p-5 text-left shadow-inner shadow-black/20"
+            className="rounded-2xl border border-white/10 bg-night-900/50 p-5 text-left shadow-inner shadow-black/20 transition-transform duration-300 hover:-translate-y-1 hover:border-gold-500/40"
           >
+            <span aria-hidden="true" className="text-2xl">
+              {item.icon}
+            </span>
             <h3 className="font-heading text-lg text-gold-300">{item.title}</h3>
             <p className="mt-2 text-sm text-snow-200/75">{item.text}</p>
           </div>

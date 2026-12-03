@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { resolveDepartment } from "@/lib/departments";
 
 export async function updateProfile(formData: FormData) {
   const supabase = await createSupabaseServerClient();
@@ -12,7 +13,10 @@ export async function updateProfile(formData: FormData) {
 
   const firstName = String(formData.get("first_name") ?? "").trim();
   const lastName = String(formData.get("last_name") ?? "").trim();
-  const department = String(formData.get("department") ?? "").trim();
+  const department = resolveDepartment(
+    String(formData.get("department_choice") ?? ""),
+    String(formData.get("department_other") ?? "")
+  );
 
   if (!firstName || !lastName || !department) {
     throw new Error("Имя, фамилия и отдел обязательны");
@@ -33,11 +37,14 @@ export async function updateProfile(formData: FormData) {
     .eq("id", userData.user.id)
     .select("id");
 
+  if (error?.code === "42501") {
+    throw new Error("Анкету больше нельзя редактировать — вы уже в игре, ваш Санта её видит.");
+  }
   if (error) {
     throw new Error(error.message);
   }
   if (!data || data.length === 0) {
-    throw new Error("Анкету больше нельзя редактировать — жеребьёвка уже прошла.");
+    throw new Error("Анкету больше нельзя редактировать — вы уже в игре, ваш Санта её видит.");
   }
 
   revalidatePath("/profile");
