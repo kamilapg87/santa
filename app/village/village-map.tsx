@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import House, { departmentColor } from "@/components/house";
+import House, { SPECIAL_LABELS, departmentColor, houseLook } from "@/components/house";
 import type { VillageHouse } from "@/lib/supabase/types";
 
 // Свет в окнах — активность в адвенте (это и так публично в лидерборде).
@@ -30,12 +30,21 @@ export default function VillageMap({ houses }: { houses: VillageHouse[] }) {
               className="flex flex-col items-center gap-1 rounded-xl p-1 transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
               title={name}
             >
-              <House color={departmentColor(h.department)} lit={lit} smoke={lit === "warm" || lit === "bright"} />
+              <House
+                look={houseLook(h.id)}
+                lit={lit}
+                smoke={lit === "warm" || lit === "bright"}
+                mailbox={departmentColor(h.department)}
+              />
               <span className="max-w-[88px] truncate text-[11px] text-snow-200/70">{name.split(" ")[0]}</span>
             </button>
           );
         })}
       </div>
+      <p className="mt-3 text-center text-xs text-snow-200/50">
+        У каждого свой домик. Цвет почтового ящика — отдел, свет в окнах — активность в адвенте. Некоторым жителям
+        достались особые домики — найдёте? ✨
+      </p>
 
       {selected && (
         <div
@@ -46,7 +55,20 @@ export default function VillageMap({ houses }: { houses: VillageHouse[] }) {
             className="w-full max-w-sm rounded-2xl border border-gold-500/40 bg-night-900 p-6 text-center"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="font-heading text-2xl text-gold-300">
+            <div className="flex justify-center [&_svg]:h-36 [&_svg]:w-36">
+              <House
+                look={houseLook(selected.id)}
+                lit={litFor(selected.advent_points)}
+                smoke={selected.advent_points >= 50}
+                mailbox={departmentColor(selected.department)}
+              />
+            </div>
+            {houseLook(selected.id).special && (
+              <p className="text-xs uppercase tracking-widest text-gold-300">
+                {SPECIAL_LABELS[houseLook(selected.id).special!]}
+              </p>
+            )}
+            <h3 className="mt-1 font-heading text-2xl text-gold-300">
               {selected.first_name} {selected.last_name}
             </h3>
             <p className="mt-1 text-sm text-snow-200/70">{selected.department || "Без отдела"}</p>

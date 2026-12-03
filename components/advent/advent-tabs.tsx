@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/advent", label: "🗓️ Календарь", match: (p: string) => p === "/advent" },
   {
-    href: "/advent/chat",
-    label: "💬 Общий чат",
-    match: (p: string) => p.startsWith("/advent/chat") || p.startsWith("/advent/day") || p.startsWith("/advent/post"),
+    href: "/advent",
+    label: "🗓️ Календарь и обсуждения",
+    match: (p: string) => p === "/advent" || p.startsWith("/advent/day") || p.startsWith("/advent/post"),
   },
+  { href: "/advent/chat", label: "💬 Общий чат", match: (p: string) => p.startsWith("/advent/chat") },
 ];
 
 export default function AdventTabs() {

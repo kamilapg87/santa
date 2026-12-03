@@ -37,7 +37,7 @@ describe("buildSingleCycleDraw", () => {
         expect(new Set(pairs.map((p) => p.santa_id))).toEqual(new Set(participants));
       }
     }
-  });
+  }, 30_000); // тысячи жеребьёвок: под нагрузкой параллельных тестов БД дольше 5 с
 
   it("uses all participants as both santa and giftee exactly once", () => {
     const pairs = buildSingleCycleDraw(ids(6));

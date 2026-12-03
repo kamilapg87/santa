@@ -1,15 +1,23 @@
 import type { Metadata } from "next";
-import { Yeseva_One, Nunito } from "next/font/google";
+import { Yeseva_One, Nunito, Shantell_Sans } from "next/font/google";
 import Nav from "@/components/nav";
 import SnowCanvas from "@/components/snow-canvas";
 import FestiveBackdrop from "@/components/festive-backdrop";
 import HangingOrnaments from "@/components/hanging-ornaments";
+import CandyLetters from "@/components/candy-letters";
 import "./globals.css";
 
 const yesevaOne = Yeseva_One({
   variable: "--font-yeseva",
   subsets: ["latin", "cyrillic"],
   weight: "400",
+});
+
+// Рисованный шрифт для главных заголовков (SIL OFL, есть кириллица).
+const shantell = Shantell_Sans({
+  variable: "--font-cartoon",
+  subsets: ["latin", "cyrillic"],
+  axes: ["BNCE", "INFM"],
 });
 
 const nunito = Nunito({
@@ -24,11 +32,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className={`${yesevaOne.variable} ${nunito.variable} h-full`}>
+    <html lang="ru" className={`${yesevaOne.variable} ${nunito.variable} ${shantell.variable} h-full`}>
       <body className="relative min-h-full antialiased">
         <FestiveBackdrop />
         <SnowCanvas />
         <HangingOrnaments />
+        <CandyLetters />
         <div className="relative z-20 flex min-h-full flex-col">
           <Nav />
           <main className="flex-1">{children}</main>

@@ -14,10 +14,13 @@ export default function GeneralChat({
   messages,
   viewerId,
   isAdmin,
+  tall = false,
 }: {
   messages: ChatMessage[];
   viewerId: string;
   isAdmin: boolean;
+  /** Отдельная страница чата — высокая лента. */
+  tall?: boolean;
 }) {
   const router = useRouter();
   const listRef = useRef<HTMLDivElement>(null);
@@ -76,15 +79,15 @@ export default function GeneralChat({
     >
       <header className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3 sm:px-5">
         <h2 id="general-chat-title" className="font-heading text-xl text-gold-300">
-          Болталка 🎄
+          Общий чат 🎄
         </h2>
-        <span className="text-xs text-snow-200/50">для всех участников, в любое время</span>
+        <span className="text-xs text-snow-200/50">для всех, в любой день</span>
       </header>
 
       <div
         ref={listRef}
         onScroll={onScroll}
-        className="flex h-[22rem] flex-col gap-3 overflow-y-auto px-4 py-4 sm:h-[26rem] sm:px-5"
+        className={`flex flex-col gap-3 overflow-y-auto px-4 py-4 sm:px-5 ${tall ? "h-[60vh] min-h-[22rem]" : "h-[22rem] sm:h-[26rem]"}`}
         aria-live="polite"
       >
         {messages.length === 0 ? (
