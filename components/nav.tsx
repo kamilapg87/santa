@@ -3,11 +3,12 @@ import { getCurrentProfile } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import LogoutButton from "./logout-button";
 import LightString from "./light-string";
+import NavLink from "./nav-link";
 
 const LINKS = [
   { href: "/profile", label: "Профиль" },
   { href: "/advent", label: "Адвент" },
-  { href: "/advent/chat", label: "Чат адвента" },
+  { href: "/advent/chat", label: "Общий чат" },
   { href: "/guess-santa", label: "Угадай Санту" },
   { href: "/village", label: "Кто играет" },
   { href: "/stats", label: "Статистика" },
@@ -30,21 +31,21 @@ export default async function Nav() {
     <header className="sticky top-0 z-30 border-b border-white/10 bg-night-950/80 backdrop-blur">
       <LightString />
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="font-heading text-lg text-gold-300 text-glow-gold shrink-0">
+        <Link href="/" data-candy className="font-heading text-lg text-gold-300 text-glow-gold shrink-0">
           🎄 Тайный офис Санты
         </Link>
 
         {profile ? (
           <div className="flex min-w-0 items-center gap-4 overflow-x-auto whitespace-nowrap text-sm [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:whitespace-normal">
             {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="text-snow-200/80 transition-colors hover:text-gold-300">
+              <NavLink key={l.href} href={l.href} className="text-snow-200/80 transition-colors hover:text-gold-300">
                 {l.label}
-              </Link>
+              </NavLink>
             ))}
             {profile.role === "admin" && (
-              <Link href="/admin" className="font-semibold text-cranberry-400 transition-colors hover:text-cranberry-300">
+              <NavLink href="/admin" className="font-semibold text-cranberry-400 transition-colors hover:text-cranberry-300">
                 Админ
-              </Link>
+              </NavLink>
             )}
             <Link
               href="/notifications"

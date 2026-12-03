@@ -17,10 +17,10 @@ export default async function AdventPostPage({ params }: { params: Promise<{ id:
   if (!post) {
     return (
       <div className="rounded-2xl border border-white/10 bg-night-900/50 p-8 text-center">
-        <h1 className="font-heading text-2xl text-snow-100">Публикация не найдена</h1>
+        <h1 data-no-candy className="font-heading text-2xl text-snow-100">Публикация не найдена</h1>
         <p className="mt-2 text-sm text-snow-200/70">Возможно, автор или модератор её удалил.</p>
-        <Link href="/advent/chat" className="mt-4 inline-block text-sm text-gold-300 hover:text-gold-400">
-          ← В общий чат
+        <Link href="/advent" className="mt-4 inline-block text-sm text-gold-300 hover:text-gold-400">
+          ← К заданиям
         </Link>
       </div>
     );

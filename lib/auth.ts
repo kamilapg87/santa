@@ -1,9 +1,14 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/supabase/types";
 
-export async function getCurrentProfile(): Promise<Profile | null> {
+/**
+ * Профиль текущего пользователя. cache() — один запрос на всю отрисовку
+ * страницы: меню и сама страница больше не спрашивают базу дважды.
+ */
+export const getCurrentProfile = cache(async function getCurrentProfile(): Promise<Profile | null> {
   const supabase = await createSupabaseServerClient();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return null;
@@ -15,7 +20,7 @@ export async function getCurrentProfile(): Promise<Profile | null> {
     .single();
 
   return (data as Profile) ?? null;
-}
+});
 
 export async function requireProfile(): Promise<Profile> {
   const profile = await getCurrentProfile();
