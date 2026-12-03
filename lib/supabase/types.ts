@@ -85,6 +85,62 @@ export type AdventDay = {
   title: string;
   content: string;
   points_value: number;
+  task_date: string;
+  submission_type: "photo" | "text" | "link" | "image";
+  image_path: string | null;
+  is_active: boolean;
+  updated_at: string;
+};
+
+export type AdventSubmission = {
+  id: string;
+  day_number: number;
+  user_id: string;
+  body: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AdventSubmissionImage = {
+  id: string;
+  submission_id: string;
+  storage_path: string;
+  position: number;
+  created_at: string;
+};
+
+export type AdventComment = {
+  id: string;
+  submission_id: string;
+  user_id: string;
+  body: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AdventReaction = {
+  submission_id: string;
+  user_id: string;
+  reaction: "heart" | "tree" | "laugh";
+  created_at: string;
+  updated_at: string;
+};
+
+export type NotificationType =
+  | "advent_comment_on_my_post"
+  | "advent_reaction_on_my_post"
+  | "advent_comment_in_thread";
+
+export type Notification = {
+  id: string;
+  user_id: string;
+  actor_id: string | null;
+  type: NotificationType;
+  submission_id: string | null;
+  comment_id: string | null;
+  reaction: string | null;
+  read_at: string | null;
+  created_at: string;
 };
 
 export type AdventProgress = {
@@ -102,7 +158,6 @@ export type VillageHouse = {
   last_name: string | null;
   department: string | null;
   advent_points: number;
-  gift_status: GiftStatus | null;
 };
 
 export type Stats = {

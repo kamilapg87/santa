@@ -41,7 +41,7 @@ html {
 }
 
 body {
-  background: var(--color-night-950);
+  background: transparent;
   color: var(--color-snow-200);
   font-family: var(--font-body), system-ui, sans-serif;
 }
@@ -92,4 +92,38 @@ h1, h2, h3, .font-heading {
 
 .animate-drift {
   animation: drift 4.5s ease-in-out infinite;
+}
+
+/* --- Праздничное оформление --------------------------------------------- */
+
+html {
+  background-color: #050b1c; /* без белых/чёрных вспышек при оверскролле */
+}
+
+@keyframes aurora {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.8; }
+  50% { transform: translate3d(6%, 4%, 0) scale(1.15); opacity: 1; }
+}
+
+.aurora {
+  animation: aurora 18s ease-in-out infinite;
+}
+
+.aurora-delay {
+  animation-delay: -9s;
+}
+
+@keyframes swing {
+  0%, 100% { transform: rotate(4deg); }
+  50% { transform: rotate(-4deg); }
+}
+
+.animate-swing {
+  animation: swing 3.6s ease-in-out infinite;
+}
+
+/* Карточки — с лёгким инеем по верхнему краю. */
+main .rounded-2xl.border {
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(238, 242, 251, 0.08), 0 10px 30px -15px rgba(0, 0, 0, 0.6);
 }

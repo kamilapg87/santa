@@ -2,32 +2,15 @@
 
 import { useState } from "react";
 import House, { departmentColor } from "@/components/house";
-import type { GiftStatus, VillageHouse } from "@/lib/supabase/types";
+import type { VillageHouse } from "@/lib/supabase/types";
 
-function litFor(status: GiftStatus | null): "off" | "dim" | "warm" | "bright" {
-  switch (status) {
-    case "bought":
-      return "dim";
-    case "wrapped":
-      return "warm";
-    case "ready":
-      return "bright";
-    default:
-      return "off";
-  }
-}
-
-function statusLabel(status: GiftStatus | null) {
-  switch (status) {
-    case "bought":
-      return "Куплен";
-    case "wrapped":
-      return "Упакован";
-    case "ready":
-      return "Готов к вручению";
-    default:
-      return "Не начато";
-  }
+// Свет в окнах — активность в адвенте (это и так публично в лидерборде).
+// Статусы подарков здесь намеренно не показываются: по ним можно вычислить Санту.
+function litFor(points: number): "off" | "dim" | "warm" | "bright" {
+  if (points >= 150) return "bright";
+  if (points >= 50) return "warm";
+  if (points > 0) return "dim";
+  return "off";
 }
 
 export default function VillageMap({ houses }: { houses: VillageHouse[] }) {
@@ -38,7 +21,7 @@ export default function VillageMap({ houses }: { houses: VillageHouse[] }) {
       <div className="grid grid-cols-3 gap-3 rounded-3xl border border-white/10 bg-gradient-to-b from-night-900/60 to-night-950/80 p-4 sm:grid-cols-4 sm:gap-4 sm:p-6 md:grid-cols-6">
         {houses.map((h) => {
           const name = `${h.first_name ?? ""} ${h.last_name ?? ""}`.trim() || "Участник";
-          const lit = litFor(h.gift_status);
+          const lit = litFor(h.advent_points);
           return (
             <button
               key={h.id}
@@ -68,10 +51,6 @@ export default function VillageMap({ houses }: { houses: VillageHouse[] }) {
             </h3>
             <p className="mt-1 text-sm text-snow-200/70">{selected.department || "Без отдела"}</p>
             <dl className="mt-4 space-y-2 text-sm">
-              <div>
-                <dt className="inline font-semibold">Статус подарка: </dt>
-                <dd className="inline">{statusLabel(selected.gift_status)}</dd>
-              </div>
               <div>
                 <dt className="inline font-semibold">Очки адвента: </dt>
                 <dd className="inline">{selected.advent_points}</dd>

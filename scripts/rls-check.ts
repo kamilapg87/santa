@@ -6,13 +6,13 @@
  * Сценарий на трёх участниках A→B→C→A (один цикл):
  *   1. Создаёт трёх пользователей через service role.
  *   2. Проводит жеребьёвку (apply_draw) от имени service role.
- *   3. Входит как A и убеждается, что видно ТОЛЬКО A→B, но не B→C и не C→A.
- *   4. До raskрытия — B не видит, кто его Санта (A→B).
- *   5. После reveal_santas — B видит A→B (кто его Санта), но всё ещё не видит
- *      чужую пару B→C... от третьего лица (т.е. не видит C→A).
- *   6. A отправляет подсказку B; проверяем, что B не может прочитать santa_id
- *      напрямую из таблицы hints, только через get_my_hints().
- *   7. advent_days.correct_answer недоступен обычному клиенту.
+ *   3. Отдельный админ (в обмене не участвует) видит все пары; участник B — только свою B→C.
+ *   4. До раскрытия — B не видит, кто его Санта (A→B).
+ *   5. A отправляет подсказку B; B видит её только после проверки админом
+ *      и только текст — через get_my_hints(), без santa_id.
+ *   6. advent_days.correct_answer недоступен; в Деревне нет статусов подарков.
+ *   7. Раскрытие по согласию: B получил подарок → просит → A соглашается →
+ *      админ раскрывает; B видит A→B, но не чужую пару C→A.
  *
  * Скрипт идемпотентен в рамках одного запуска локальной БД, но оставляет
  * тестовых пользователей — предназначен для чистой локальной БД
@@ -62,13 +62,13 @@ async function signInAs(email: string, password: string): Promise<SupabaseClient
 async function main() {
   const admin = createClient(URL, SERVICE_KEY!, { auth: { autoRefreshToken: false, persistSession: false } });
   const stamp = Date.now();
-  const users = ["a", "b", "c"].map((letter) => ({
+  const users = ["admin", "a", "b", "c"].map((letter) => ({
     letter,
-    email: `rls-check-${letter}-${stamp}@example.com`,
+    email: `rls-check-${letter}-${stamp}@uzum.com`,
     password: "correct-horse-battery-staple-1!",
   }));
 
-  console.log("Создаю трёх тестовых пользователей…");
+  console.log("Создаю админа и трёх тестовых участников…");
   const created: Record<string, string> = {};
   for (const u of users) {
     const { data, error } = await admin.auth.admin.createUser({
@@ -82,7 +82,11 @@ async function main() {
 
   await admin
     .from("profiles")
-    .update({ first_name: "Тест", last_name: "A", department: "QA", role: "admin" })
+    .update({ first_name: "Тест", last_name: "Админ", department: "QA", role: "admin" })
+    .eq("id", created.admin);
+  await admin
+    .from("profiles")
+    .update({ first_name: "Тест", last_name: "A", department: "QA" })
     .eq("id", created.a);
   await admin
     .from("profiles")
@@ -96,11 +100,12 @@ async function main() {
   // apply_draw()/reveal_santas() проверяют is_admin() через auth.uid() — у
   // сервис-роли своего auth.uid() нет, поэтому вызываем их от имени
   // настоящего залогиненного админа (A), как это делает приложение.
-  const clientA = await signInAs(users[0].email, users[0].password);
-  const clientB = await signInAs(users[1].email, users[1].password);
+  const clientAdmin = await signInAs(users[0].email, users[0].password);
+  const clientA = await signInAs(users[1].email, users[1].password);
+  const clientB = await signInAs(users[2].email, users[2].password);
 
-  console.log("Провожу жеребьёвку A→B→C→A через apply_draw (сессия админа A)…");
-  const { error: drawError } = await clientA.rpc("apply_draw", {
+  console.log("Провожу жеребьёвку A→B→C→A через apply_draw (сессия админа)…");
+  const { error: drawError } = await clientAdmin.rpc("apply_draw", {
     p_pairs: [
       { santa_id: created.a, giftee_id: created.b },
       { santa_id: created.b, giftee_id: created.c },
@@ -112,12 +117,14 @@ async function main() {
     throw drawError;
   }
 
-  console.log("\n1) A видит только свою пару (A→B), не видит B→C и C→A:");
-  const { data: aRows } = await clientA.from("assignments").select("santa_id, giftee_id");
-  check("A видит ровно 1 строку", (aRows?.length ?? 0) === 1, aRows);
+  console.log("\n1) Админ видит все пары сразу; участник B — только свою (B→C):");
+  const { data: aRows } = await clientAdmin.from("assignments").select("santa_id, giftee_id");
+  check("админ видит все 3 пары до раскрытия", (aRows?.length ?? 0) === 3, aRows);
+  const { data: bOwn } = await clientB.from("assignments").select("santa_id, giftee_id");
+  check("B видит ровно 1 строку", (bOwn?.length ?? 0) === 1, bOwn);
   check(
-    "эта строка — именно A→B",
-    aRows?.[0]?.santa_id === created.a && aRows?.[0]?.giftee_id === created.b
+    "эта строка — именно B→C",
+    bOwn?.[0]?.santa_id === created.b && bOwn?.[0]?.giftee_id === created.c
   );
 
   console.log("\n2) До раскрытия B не видит, кто его Санта (A→B как giftee):");
@@ -143,33 +150,45 @@ async function main() {
   const { data: hintsDirect } = await clientB.from("hints").select("*");
   check("B не может прочитать таблицу hints напрямую (santa_id скрыт)", (hintsDirect?.length ?? 0) === 0, hintsDirect);
 
+  const { data: hintsBeforeReview } = await clientB.rpc("get_my_hints");
+  check("до проверки админом B не видит подсказку", (hintsBeforeReview?.length ?? 0) === 0, hintsBeforeReview);
+
+  const { data: pendingHint } = await clientAdmin.from("hints").select("id, status").single();
+  check("админ видит подсказку со статусом pending", pendingHint?.status === "pending", pendingHint);
+  await clientAdmin.rpc("admin_review_hint", { p_hint_id: pendingHint!.id, p_approve: true });
   const { data: myHints } = await clientB.rpc("get_my_hints");
-  check("B видит текст своей подсказки через get_my_hints()", (myHints?.length ?? 0) === 1, myHints);
+  check("после одобрения B видит текст через get_my_hints()", (myHints?.length ?? 0) === 1, myHints);
 
   console.log("\n4) advent_days.correct_answer недоступен клиенту:");
-  const { error: answerError } = await clientA.from("advent_days").select("correct_answer").limit(1);
+  const { error: answerError } = await clientB.from("advent_days").select("correct_answer").limit(1);
   check("прямой select correct_answer запрещён", Boolean(answerError), answerError);
 
-  console.log("\n5) Админ раскрывает Сант (reveal_santas):");
-  const { error: revealError } = await clientA.rpc("reveal_santas");
-  check("reveal_santas() выполнен", !revealError, revealError);
+  console.log("\n5) Деревня не показывает статусы подарков; «раскрыть всех» запрещено:");
+  const { data: village } = await clientB.rpc("village_map");
+  check("в village_map нет gift_status", !village?.some((h: object) => "gift_status" in h), village?.[0]);
+  const { error: revealAllError } = await clientAdmin.rpc("reveal_santas");
+  check("reveal_santas() недоступна", Boolean(revealAllError), revealAllError);
 
-  console.log("\n6) После раскрытия B видит СВОЮ входящую пару, но не чужую (C→A):");
+  console.log("\n6) Раскрытие по согласию: B получил подарок → просит → A согласен → админ раскрывает:");
+  check("B не может просить раскрытие до подарка", Boolean((await clientB.rpc("request_santa_reveal")).error));
+  await clientB.rpc("confirm_gift_received");
+  await clientB.rpc("request_santa_reveal");
+  const { data: request } = await clientAdmin.from("reveal_requests").select("id").single();
+  await clientAdmin.rpc("admin_ask_santa", { p_request_id: request!.id });
+  const { data: stillHidden } = await clientB.rpc("get_my_result");
+  check("до согласия Санты имя скрыто", (stillHidden?.length ?? 0) === 0, stillHidden);
+  await clientA.rpc("santa_answer_reveal", { p_agree: true });
+  await clientAdmin.rpc("admin_reveal_santa", { p_request_id: request!.id });
+
   const { data: bAfterReveal } = await clientB.from("assignments").select("santa_id, giftee_id");
+  check("у B видно ровно 2 строки (своя пара и раскрытая A→B)", (bAfterReveal?.length ?? 0) === 2, bAfterReveal);
   check(
-    "у B видно ровно 2 строки (B как giftee у A, B как santa у C)",
-    (bAfterReveal?.length ?? 0) === 2,
+    "B НЕ видит пару C→A",
+    !bAfterReveal?.some((r) => r.santa_id === created.c && r.giftee_id === created.a),
     bAfterReveal
   );
-  const sees3rdPartyPair = bAfterReveal?.some((r) => r.santa_id === created.c && r.giftee_id === created.a);
-  check("B НЕ видит пару C→A", !sees3rdPartyPair, bAfterReveal);
-
   const { data: resultAfter } = await clientB.rpc("get_my_result");
-  check(
-    "get_my_result() после раскрытия возвращает настоящего Санту A",
-    resultAfter?.[0]?.real_santa_id === created.a,
-    resultAfter
-  );
+  check("get_my_result() возвращает настоящего Санту A", resultAfter?.[0]?.real_santa_id === created.a, resultAfter);
 
   console.log(`\nИтого: ${passed} пройдено, ${failed} провалено.`);
   if (failed > 0) process.exit(1);

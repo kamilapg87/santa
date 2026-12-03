@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { updateProfile } from "./actions";
 import type { Profile } from "@/lib/supabase/types";
+import DepartmentField from "./department-field";
 
 function Field({
   name,
@@ -72,7 +73,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
         <Field name="first_name" label="Имя" defaultValue={profile.first_name} required />
         <Field name="last_name" label="Фамилия" defaultValue={profile.last_name} required />
       </div>
-      <Field name="department" label="Отдел" defaultValue={profile.department} required />
+      <DepartmentField defaultValue={profile.department} />
       <Field
         name="wishes"
         label="Пожелания к подарку"
