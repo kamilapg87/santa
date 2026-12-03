@@ -31,7 +31,7 @@ export default async function AdventDayPage({
     if (!cell) notFound();
     return (
       <div className="rounded-2xl border border-white/10 bg-night-900/50 p-8 text-center">
-        <h1 className="font-heading text-2xl text-snow-100">{formatTaskDate(cell.task_date)} 🔒</h1>
+        <h1 data-no-candy className="font-heading text-2xl text-snow-100">{formatTaskDate(cell.task_date)} 🔒</h1>
         <p className="mt-2 text-sm text-snow-200/70">
           Задание пока секрет — его можно будет прочитать с {formatTaskDate(cell.open_from)}.
         </p>
@@ -51,7 +51,7 @@ export default async function AdventDayPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-2 text-sm">
-        <Link href="/advent/chat" className="text-snow-200/70 hover:text-gold-300">
+        <Link href="/advent" className="text-snow-200/70 hover:text-gold-300">
           ← Все дни
         </Link>
         <div className="flex gap-3">
@@ -78,7 +78,7 @@ export default async function AdventDayPage({
             {SUBMISSION_TYPE_LABELS[task.submission_type]}
           </span>
         </div>
-        <h1 className="mt-3 font-heading text-2xl text-gold-300 sm:text-3xl">{task.title}</h1>
+        <h1 data-no-candy className="mt-3 font-heading text-2xl text-gold-300 sm:text-3xl">{task.title}</h1>
         <p className="mt-3 whitespace-pre-wrap text-snow-200/85">{task.content}</p>
         {task.imageUrl && (
           // eslint-disable-next-line @next/next/no-img-element

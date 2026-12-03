@@ -4,6 +4,7 @@ import { getAdventCalendar, getAdventTasks, getDayCounts, getMySubmissionDays } 
 import { adventDayState, formatTaskDate } from "@/lib/advent";
 import { tashkentDateKey } from "@/lib/time";
 import AdventCalendar from "./advent-calendar";
+import DayDiscussions from "@/components/advent/day-discussions";
 
 export default async function AdventPage() {
   const profile = await requireProfile();
@@ -63,6 +64,11 @@ export default async function AdventPage() {
           />
         )}
       </div>
+      {calendar.length > 0 && (
+        <div className="mt-10">
+          <DayDiscussions tasks={tasks} counts={counts} myDays={myDays} />
+        </div>
+      )}
     </div>
   );
 }

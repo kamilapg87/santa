@@ -127,3 +127,175 @@ main .rounded-2xl.border {
   position: relative;
   box-shadow: inset 0 1px 0 rgba(238, 242, 251, 0.08), 0 10px 30px -15px rgba(0, 0, 0, 0.6);
 }
+
+/* --- Кнопки с новогодним настроением ------------------------------------ */
+/* Применяются ко всем кнопкам и ссылкам-кнопкам с фирменными цветами:
+   глянец, подсветка в цвет кнопки, подъём и блик при наведении, снежная шапка. */
+
+button:not(:disabled),
+summary,
+[role="button"] {
+  cursor: pointer;
+}
+
+:is(a, button):is(.bg-cranberry-500, .bg-pine-600, .bg-gold-500) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+    0 6px 18px -6px var(--btn-glow);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+:is(a, button).bg-cranberry-500 {
+  --btn-glow: rgba(226, 58, 92, 0.65);
+  background-image: linear-gradient(180deg, #f0587a 0%, #c21f45 55%, #9c1238 100%);
+}
+
+:is(a, button).bg-pine-600 {
+  --btn-glow: rgba(52, 190, 130, 0.5);
+  background-image: linear-gradient(180deg, #2a8f69 0%, #155a45 55%, #0e3b2e 100%);
+}
+
+:is(a, button).bg-gold-500 {
+  --btn-glow: rgba(232, 199, 102, 0.6);
+  background-image: linear-gradient(180deg, #f6e3a8 0%, #d4af37 55%, #a8852a 100%);
+}
+
+/* Снежная шапка по верхнему краю. */
+:is(a, button):is(.bg-cranberry-500, .bg-pine-600, .bg-gold-500)::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 14%;
+  right: 14%;
+  height: 5px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at 5px 0, #fff 3.5px, transparent 4px) 0 0 / 11px 5px repeat-x;
+  opacity: 0.85;
+}
+
+/* Блик, пробегающий по кнопке при наведении. */
+:is(a, button):is(.bg-cranberry-500, .bg-pine-600, .bg-gold-500)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+}
+
+:is(a, button):is(.bg-cranberry-500, .bg-pine-600, .bg-gold-500):not(:disabled):hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08) saturate(1.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+    0 12px 28px -8px var(--btn-glow),
+    0 0 0 3px rgba(243, 221, 152, 0.14);
+}
+
+:is(a, button):is(.bg-cranberry-500, .bg-pine-600, .bg-gold-500):not(:disabled):hover::after {
+  transform: translateX(120%);
+}
+
+:is(a, button):is(.bg-cranberry-500, .bg-pine-600, .bg-gold-500):not(:disabled):active {
+  transform: translateY(0) scale(0.97);
+  filter: brightness(0.96);
+}
+
+:is(a, button):is(.bg-cranberry-500, .bg-pine-600, .bg-gold-500):disabled {
+  filter: grayscale(0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Второстепенные кнопки-«пилюли» с рамкой: золотая подсветка при наведении. */
+:is(a, button).rounded-full[class*="border-white"] {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+:is(a, button).rounded-full[class*="border-white"]:not(:disabled):hover {
+  transform: translateY(-1px);
+  border-color: var(--color-gold-400);
+  box-shadow:
+    0 0 0 3px rgba(212, 175, 55, 0.14),
+    0 0 18px rgba(212, 175, 55, 0.25);
+}
+
+/* Видимый фокус с клавиатуры. */
+:is(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-gold-400);
+  outline-offset: 2px;
+}
+
+/* Ссылки в шапке — золотое подчёркивание, растущее из центра. */
+header nav a:not(.font-heading):not(.rounded-full) {
+  background-image: linear-gradient(var(--color-gold-400), var(--color-gold-400));
+  background-repeat: no-repeat;
+  background-position: 50% 100%;
+  background-size: 0 2px;
+  padding-bottom: 2px;
+  transition:
+    background-size 0.3s ease,
+    color 0.2s ease;
+}
+
+header nav a:not(.font-heading):not(.rounded-full):hover,
+header nav a[aria-current="page"] {
+  background-size: 100% 2px;
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 1.6s linear infinite;
+}
+
+/* Ссылка, по которой уже кликнули, пока страница грузится. */
+a:has(> .animate-spin-slow) {
+  color: var(--color-gold-300);
+}
+
+/* --- Мультяшные заголовки ------------------------------------------------ */
+/* Только главные заголовки страниц (h1 в <main>) и название сайта в шапке
+   (data-candy). Всё остальное — обычный текст.
+   Shantell Sans (SIL Open Font License, кириллица): ось BNCE «подбрасывает»
+   буквы вверх-вниз, INFM делает их неровными, как нарисованными кистью. */
+main h1:not([data-no-candy]),
+[data-candy] {
+  font-family: var(--font-cartoon), var(--font-heading), cursive;
+  font-weight: 800;
+  font-variation-settings: "BNCE" 100, "INFM" 100;
+}
+
+/* Каждая буква — свой цвет. Диапазоны букв раскладывает components/candy-letters.tsx
+   через CSS Custom Highlight API: разметка не меняется, текст выделяется и
+   копируется как обычно. Соседние цвета подобраны контрастными. Тёмная тень
+   со сдвигом — как у рисованных титров старых мультфильмов. */
+:is(::highlight(candy-0), ::highlight(candy-1), ::highlight(candy-2), ::highlight(candy-3), ::highlight(candy-4),
+  ::highlight(candy-5), ::highlight(candy-6), ::highlight(candy-7), ::highlight(candy-8)) {
+  text-shadow: 0.06em 0.06em 0 rgba(5, 11, 28, 0.9);
+}
+::highlight(candy-0) { color: #ff3b2f; } /* ярко-красный */
+::highlight(candy-1) { color: #ffd60a; } /* жёлтый */
+::highlight(candy-2) { color: #1fd8c8; } /* бирюзовый */
+::highlight(candy-3) { color: #ff2d78; } /* малиновый */
+::highlight(candy-4) { color: #9be22d; } /* салатовый */
+::highlight(candy-5) { color: #3aa8ff; } /* голубой */
+::highlight(candy-6) { color: #ff8c1a; } /* оранжевый */
+::highlight(candy-7) { color: #22c55e; } /* зелёный */
+::highlight(candy-8) { color: #b56cff; } /* фиолетовый */
