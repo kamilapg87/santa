@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+:root {
+  --color-night-950: #070d1f;
+  --color-night-900: #0b1530;
+  --color-night-800: #10204a;
+  --color-night-700: #172b5c;
+  --color-cranberry-600: #9c1238;
+  --color-cranberry-500: #c21f45;
+  --color-cranberry-400: #e23a5c;
+  --color-gold-500: #d4af37;
+  --color-gold-400: #e8c766;
+  --color-gold-300: #f3dd98;
+  --color-pine-700: #0e3b2e;
+  --color-pine-600: #155a45;
+  --color-snow-100: #fdfdfb;
+  --color-snow-200: #eef2fb;
+}
+
+@theme inline {
+  --color-night-950: var(--color-night-950);
+  --color-night-900: var(--color-night-900);
+  --color-night-800: var(--color-night-800);
+  --color-night-700: var(--color-night-700);
+  --color-cranberry-600: var(--color-cranberry-600);
+  --color-cranberry-500: var(--color-cranberry-500);
+  --color-cranberry-400: var(--color-cranberry-400);
+  --color-gold-500: var(--color-gold-500);
+  --color-gold-400: var(--color-gold-400);
+  --color-gold-300: var(--color-gold-300);
+  --color-pine-700: var(--color-pine-700);
+  --color-pine-600: var(--color-pine-600);
+  --color-snow-100: var(--color-snow-100);
+  --color-snow-200: var(--color-snow-200);
+  --font-heading: var(--font-yeseva);
+  --font-body: var(--font-nunito);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: transparent;
+  color: var(--color-snow-200);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+h1, h2, h3, .font-heading {
+  font-family: var(--font-heading), serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.bg-starry {
+  background-image: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.06), transparent 40%),
+    radial-gradient(circle at 80% 10%, rgba(255,255,255,0.05), transparent 45%),
+    radial-gradient(circle at 60% 70%, rgba(255,255,255,0.04), transparent 40%),
+    linear-gradient(180deg, var(--color-night-950) 0%, var(--color-night-900) 55%, var(--color-night-800) 100%);
+}
+
+.text-glow-gold {
+  text-shadow: 0 0 18px rgba(212, 175, 55, 0.45);
+}
+
+::selection {
+  background: var(--color-cranberry-500);
+  color: var(--color-snow-100);
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.animate-twinkle {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes drift {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+  100% { transform: translateY(0); }
+}
+
+.animate-drift {
+  animation: drift 4.5s ease-in-out infinite;
+}
+
+/* --- Праздничное оформление --------------------------------------------- */
+
+html {
+  background-color: #050b1c; /* без белых/чёрных вспышек при оверскролле */
+}
+
+@keyframes aurora {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.8; }
+  50% { transform: translate3d(6%, 4%, 0) scale(1.15); opacity: 1; }
+}
+
+.aurora {
+  animation: aurora 18s ease-in-out infinite;
+}
+
+.aurora-delay {
+  animation-delay: -9s;
+}
+
+@keyframes swing {
+  0%, 100% { transform: rotate(4deg); }
+  50% { transform: rotate(-4deg); }
+}
+
+.animate-swing {
+  animation: swing 3.6s ease-in-out infinite;
+}
+
+/* Карточки — с лёгким инеем по верхнему краю. */
+main .rounded-2xl.border {
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(238, 242, 251, 0.08), 0 10px 30px -15px rgba(0, 0, 0, 0.6);
+}
