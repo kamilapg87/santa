@@ -50,7 +50,11 @@ export async function sendMagicLink(email: string): Promise<{ ok: true } | { ok:
     return { ok: false, message: error?.message ?? "Не удалось создать ссылку для входа" };
   }
 
-  const confirmUrl = `${baseUrl}/auth/confirm?token_hash=${data.properties.hashed_token}&type=magiclink&next=/profile`;
+  // Для только что созданного пользователя (первая ссылка на новую почту)
+  // GoTrue фактически выпускает токен с verification_type "signup", а не
+  // "magiclink" — несмотря на то что мы запросили type: "magiclink". Поэтому
+  // берём реальный тип из ответа, а не используем хардкод.
+  const confirmUrl = `${baseUrl}/auth/confirm?token_hash=${data.properties.hashed_token}&type=${data.properties.verification_type}&next=/profile`;
 
   try {
     await sendMail({

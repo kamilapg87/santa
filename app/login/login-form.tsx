@@ -7,13 +7,15 @@ import { sendMagicLink, signInWithPassword } from "./actions";
 const inputClass =
   "rounded-xl border border-white/15 bg-night-950/60 px-4 py-3 text-snow-100 outline-none focus:border-gold-400";
 
-export default function LoginForm() {
+export default function LoginForm({ initialError }: { initialError?: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<"link" | "password">("link");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+    initialError ? "error" : "idle"
+  );
+  const [errorMessage, setErrorMessage] = useState(initialError ?? "");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
