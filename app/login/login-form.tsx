@@ -120,7 +120,7 @@ export default function LoginForm({ initialError }: { initialError?: string }) {
         onClick={() => switchMode(mode === "link" ? "password" : "link")}
         className="text-sm text-snow-200/60 transition-colors hover:text-gold-300"
       >
-        {mode === "link" ? "Войти по паролю (для администраторов)" : "← Войти по ссылке на почту"}
+        {mode === "link" ? "Войти по паролю" : "← Войти по ссылке на почту"}
       </button>
     </form>
   );

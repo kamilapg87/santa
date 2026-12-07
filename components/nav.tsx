@@ -20,6 +20,7 @@ export default async function Nav() {
   let unread = 0;
   if (profile) {
     const supabase = await createSupabaseServerClient();
+    await supabase.rpc("ensure_password_reminder");
     const { count } = await supabase
       .from("notifications")
       .select("id", { count: "exact", head: true })

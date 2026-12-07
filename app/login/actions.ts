@@ -82,10 +82,11 @@ export async function sendMagicLink(email: string): Promise<{ ok: true } | { ok:
 }
 
 /**
- * Вход по паролю — для админов, которым пароль выдан вручную (через Supabase
- * Studio / admin API). Остальные входят по ссылке на почту. Сессия
- * записывается в cookie тем же серверным клиентом, что и при magic link.
- * Лимит попыток входа держит сам Supabase Auth (rate_limit.sign_in_sign_ups).
+ * Вход по паролю — доступен всем, кто задал себе пароль в профиле
+ * (см. app/profile/password-actions.ts), а не только админам. Остальные
+ * по-прежнему входят по ссылке на почту. Сессия записывается в cookie тем же
+ * серверным клиентом, что и при magic link. Лимит попыток входа держит сам
+ * Supabase Auth (rate_limit.sign_in_sign_ups).
  */
 export async function signInWithPassword(
   email: string,

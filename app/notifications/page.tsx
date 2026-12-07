@@ -42,6 +42,11 @@ const GAME_NOTIFICATIONS: Record<string, { icon: string; text: string; href: str
     text: "Админ исключил вас из обмена подарками. Если это ошибка — напишите админу",
     href: "/profile",
   },
+  password_missing: {
+    icon: "🔑",
+    text: "Вы ещё не задали пароль для входа. Хотите входить быстрее — задайте его в профиле",
+    href: "/profile#password",
+  },
 };
 
 export default async function NotificationsPage() {

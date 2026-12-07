@@ -4,11 +4,12 @@ import type { GiftStatus } from "@/lib/supabase/types";
 import GiftStatusPicker from "./gift-status-picker";
 import GifteeReveal from "./giftee-reveal";
 import ProfileForm from "./profile-form";
+import PasswordForm from "./password-form";
 
 export default async function ProfilePage() {
   const profile = await requireProfile();
   const supabase = await createSupabaseServerClient();
-  const [{ data: eventState }, { data: assignment }] = await Promise.all([
+  const [{ data: eventState }, { data: assignment }, { data: hasPassword }] = await Promise.all([
     supabase.from("event_state").select("draw_status").single(),
     supabase
       .from("assignments")
@@ -17,6 +18,7 @@ export default async function ProfilePage() {
       )
       .eq("santa_id", profile.id)
       .maybeSingle(),
+    supabase.rpc("current_user_has_password"),
   ]);
 
   // Анкета закрывается, только когда человек попал в игру: её уже видит Санта.
@@ -34,6 +36,16 @@ export default async function ProfilePage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-12">
       <h1 className="font-heading text-3xl text-snow-100">Профиль</h1>
+
+      <section id="password" className="mt-6 scroll-mt-24 rounded-2xl border border-white/10 bg-night-900/50 p-6">
+        <h2 className="font-heading text-xl text-gold-300">Пароль для входа</h2>
+        <p className="mt-1 text-sm text-snow-200/75">
+          По умолчанию вход — по ссылке на почту. Если хотите входить быстрее, задайте пароль.
+        </p>
+        <div className="mt-4">
+          <PasswordForm hasPassword={Boolean(hasPassword)} />
+        </div>
+      </section>
 
       {profile.role === "admin" ? (
         <section className="mt-6 rounded-2xl border border-white/10 bg-night-900/50 p-6">
